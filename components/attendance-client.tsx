@@ -103,6 +103,16 @@ function formatNumber(value: number) {
   return value.toLocaleString("id-ID");
 }
 
+/** Putaran kecil di dalam tombol saat aksi sedang diproses di server. */
+function Spinner() {
+  return (
+    <span
+      aria-hidden="true"
+      className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
+    />
+  );
+}
+
 /** "YYYY-MM-DDTHH:mm" waktu perangkat, format yang dipahami <input type="datetime-local">. */
 function toLocalInputValue(ms: number) {
   const date = new Date(ms);
@@ -537,6 +547,7 @@ export function AttendanceClient({
             onPress={handleCheckIn}
             className={`${skeuoButton("primary")} w-full sm:w-auto`}
           >
+            {busyKey === "checkin" && <Spinner />}
             {isCompleted
               ? "Streak Selesai"
               : isLocked
@@ -553,7 +564,11 @@ export function AttendanceClient({
               onPress={openBackfill}
               className={`${skeuoButton("secondary")} w-full sm:w-auto`}
             >
-              <History className="size-4 shrink-0" aria-hidden="true" />
+              {busyKey === "backfill" ? (
+                <Spinner />
+              ) : (
+                <History className="size-4 shrink-0" aria-hidden="true" />
+              )}
               Isi Absensi Sebelumnya
             </Button>
           )}

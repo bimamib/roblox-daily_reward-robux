@@ -54,7 +54,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <main>
-      <section className="hero-grid border-b border-white/10">
+      <section className="hero-grid border-b border-[color:var(--border)]">
         {/* Jarak atas & padding samping disamakan dengan halaman Dashboard
             (pt-7 sm:pt-10, px-4 sm:px-6). */}
         <div className="mx-auto max-w-6xl px-4 pb-12 pt-7 sm:px-6 sm:pb-16 sm:pt-10">
