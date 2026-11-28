@@ -8,12 +8,14 @@ import {
   BadgeCheck,
   CalendarDays,
   CircleAlert,
+  Gamepad2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { getMapBySlug } from "@/lib/maps/queries";
 import { linkButton } from "@/lib/ui";
 import { buildMetadata } from "@/lib/site";
+import { safeRobloxUrl } from "@/lib/roblox";
 import { Badge } from "@/components/badge";
 import { DEFAULT_TIME_ZONE, describeReset } from "@/lib/attendance/rules";
 import { AttendanceClient } from "@/components/attendance-client";
@@ -55,47 +57,56 @@ export default async function MapDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const map = await getMapBySlug(slug);
+
+  // Data map dan sesi pengguna tidak saling bergantung: diambil BERSAMAAN.
+  // Setiap query yang berurutan menambah satu kali bolak-balik ke database,
+  // jadi semakin sedikit tahap, semakin cepat halaman (dan check-in) terasa.
+  const supabase = await createClient();
+  const [map, authResult] = await Promise.all([
+    getMapBySlug(slug),
+    supabase.auth.getUser(),
+  ]);
 
   if (!map) notFound();
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = authResult.data.user;
+
+  // Profil (zona waktu akun), tracker, dan reward pribadi juga bersamaan.
+  const userData = user
+    ? await Promise.all([
+        prisma.profile.findUnique({
+          where: { id: user.id },
+          select: { timezone: true },
+        }),
+        prisma.attendanceTracker.findFirst({
+          where: {
+            userId: user.id,
+            mapId: map.id,
+            status: { in: ["ACTIVE", "COMPLETED"] },
+          },
+          include: {
+            attendanceLogs: { orderBy: { dayNumber: "asc" } },
+            claims: { orderBy: { dayNumber: "asc" } },
+          },
+          orderBy: { cycleNumber: "desc" },
+        }),
+        prisma.userMapReward.findMany({
+          where: { userId: user.id, mapId: map.id },
+          orderBy: { dayNumber: "asc" },
+        }),
+      ])
+    : null;
+
+  const profile = userData?.[0] ?? null;
+  const tracker = userData?.[1] ?? null;
+  const userRewards = userData?.[2] ?? [];
 
   // Zona waktu akun dipakai untuk aturan reset "tengah malam waktu kamu"
   // dan untuk menampilkan jam.
-  const profile = user
-    ? await prisma.profile.findUnique({
-        where: { id: user.id },
-        select: { timezone: true },
-      })
-    : null;
-
   const timeZone = profile?.timezone ?? DEFAULT_TIME_ZONE;
 
-  const tracker = user
-    ? await prisma.attendanceTracker.findFirst({
-        where: {
-          userId: user.id,
-          mapId: map.id,
-          status: { in: ["ACTIVE", "COMPLETED"] },
-        },
-        include: {
-          attendanceLogs: { orderBy: { dayNumber: "asc" } },
-          claims: { orderBy: { dayNumber: "asc" } },
-        },
-        orderBy: { cycleNumber: "desc" },
-      })
-    : null;
-
-  const userRewards = user
-    ? await prisma.userMapReward.findMany({
-        where: { userId: user.id, mapId: map.id },
-        orderBy: { dayNumber: "asc" },
-      })
-    : [];
+  // URL map Roblox: hanya tautan roblox.com yang dipakai sebagai href.
+  const robloxHref = safeRobloxUrl(map.robloxUrl);
 
   const publicRobuxTotal = map.rewards.reduce(
     (sum, reward) => sum + (reward.rewardType === "ROBUX" ? reward.amount : 0),
@@ -145,7 +156,7 @@ export default async function MapDetailPage({
       </Link>
 
       <section className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-7">
-        <div className="relative flex min-h-52 min-w-0 flex-col justify-between overflow-hidden map-detail-cover rounded-3xl border border-white/10 bg-linear-to-br from-violet-950 via-violet-700 to-indigo-950 p-5 text-white sm:min-h-64 sm:p-7">
+        <div className="relative flex min-h-52 min-w-0 flex-col justify-between overflow-hidden map-detail-cover rounded-3xl border border-white/10 bg-gradient-to-br from-violet-950 via-violet-700 to-indigo-950 p-5 text-white sm:min-h-64 sm:p-7">
           {/* Lencana kaca gelap: terbaca jelas di seluruh gradien banner
               (kontras minimal 7:1), apa pun tema aplikasinya. */}
           <div className="relative flex flex-wrap gap-2">
@@ -198,18 +209,29 @@ export default async function MapDetailPage({
             <p className="mt-1 text-xs">
               <Link
                 href={`/maps/${map.parentMap.slug}`}
-                className="font-semibold text-violet-500 hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-violet-500 hover:underline"
               >
-                ← Fase {map.parentMap.phaseNumber}: {map.parentMap.name}
+                <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
+                Fase {map.parentMap.phaseNumber}: {map.parentMap.name}
               </Link>
             </p>
           )}
 
-          {user && (
-            <div className="mt-4">
-              <ReportMapButton mapId={map.id} mapName={map.name} />
-            </div>
-          )}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {robloxHref && (
+              <a
+                href={robloxHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkButton("primary", "sm")}
+              >
+                <Gamepad2 className="size-4 shrink-0" aria-hidden="true" />
+                Buka di Roblox
+              </a>
+            )}
+
+            {user && <ReportMapButton mapId={map.id} mapName={map.name} />}
+          </div>
 
           {map.description && (
             <p className="mt-4 whitespace-pre-line wrap-break-word text-sm leading-7 text-default-600">
@@ -256,7 +278,7 @@ export default async function MapDetailPage({
               aria-valuenow={robuxProgress}
             >
               <div
-                className="h-full rounded-full bg-linear-to-r from-violet-500 to-emerald-400 transition-all"
+                className="h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all"
                 style={{ width: `${robuxProgress}%` }}
               />
             </div>

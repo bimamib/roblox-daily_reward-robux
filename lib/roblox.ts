@@ -43,3 +43,27 @@ export function parseRobloxGameUrl(input: string): ParsedRobloxGame | null {
 
 export const ROBLOX_URL_HINT =
   "Gunakan link halaman game Roblox, contoh: https://www.roblox.com/games/1234567890/Nama-Map";
+
+/**
+ * URL aman untuk tautan keluar (tombol "Buka di Roblox").
+ *
+ * Hanya http(s) ke roblox.com atau subdomainnya yang dikembalikan. URL map
+ * buatan admin tidak melalui parseRobloxGameUrl, jadi nilainya diperiksa di
+ * sini sebelum dipakai sebagai href (mencegah `javascript:` dan domain tiruan
+ * seperti roblox.com.evil.com).
+ */
+export function safeRobloxUrl(input: string): string | null {
+  try {
+    const url = new URL(input.trim());
+
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+
+    const host = url.hostname.toLowerCase();
+
+    if (host !== "roblox.com" && !host.endsWith(".roblox.com")) return null;
+
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
