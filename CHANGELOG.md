@@ -5,10 +5,49 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan
 penomoran versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 Pemetaan versi ke commit ada di `docs/GIT-TAGS.md`.
 
-## [Belum dirilis] (menuju 1.0.0)
+## [Belum dirilis]
 
-Rilis publik pertama setelah database produksi disiapkan, situs di-deploy, dan
-semua fitur diuji di web live.
+Belum ada perubahan setelah 1.0.0.
+
+## [1.0.0] - 2026-11-18
+
+Rilis publik pertama. Situs sudah di-deploy.
+
+### Ditambahkan
+
+- Tombol "Buka di Roblox" di detail map. Tautan hanya dipakai bila mengarah ke
+  roblox.com (URL map buatan admin diperiksa dulu).
+- Font SF Pro dimuat lewat `next/font/local` (beberapa berkas ketebalan).
+- Indikator proses (putaran) pada tombol check-in dan "Isi Absensi Sebelumnya".
+- Pengaturan region fungsi Vercel (`vercel.json`, Tokyo) agar dekat dengan
+  database.
+- Banner "Perubahan berhasil disimpan." di daftar map admin.
+
+### Diubah
+
+- Setelah menyimpan map atau reward, admin kembali ke daftar map.
+- Panah teks diganti ikon `ArrowRight`/`ArrowLeft` (kartu map, dashboard, tautan
+  fase).
+- Halaman detail map memuat data secara paralel, dan check-in mengecek login dan
+  map bersamaan (lebih sedikit tahap bolak-balik ke database).
+- Batas waktu transaksi check-in dan isi absensi dilonggarkan agar tidak
+  terpotong saat database berjauhan.
+
+### Diperbaiki
+
+- Map admin tidak lagi dibatasi durasi 7, 14, atau 30 hari (sekarang 1 sampai 60
+  hari). Memperbaiki galat "Data map tidak valid" saat menyimpan map berdurasi
+  15 hari.
+- Kesalahan validasi saat menyimpan map atau reward tampil dalam dialog, bukan
+  layar galat.
+- Garis pemisah hero beranda terlihat di tema terang.
+
+## [0.9.0] - 2026-11-18
+
+### Diperbaiki
+
+- Focus ring: ring tebal bawaan HeroUI (3px, menempel di border) dinetralkan dan
+  digantikan satu cincin seragam (2px, berjarak 2px) lewat satu aturan global.
 
 ## [0.8.0] - 2026-11-11
 
@@ -29,17 +68,22 @@ semua fitur diuji di web live.
 
 ### Diubah
 
-- Focus ring seragam di semua field (input, select, textarea, kolom password,
-  pilihan daftar): cincin 2px yang berjarak 2px dari field; border field tidak
-  berubah.
+- Percobaan pertama focus ring seragam di semua field (cincin 2px berjarak 2px);
+  ring tebal bawaan HeroUI masih muncul dan baru dinetralkan di 0.9.0.
 - Kesalahan yang dapat diduga pada aksi absensi dan laporan dikembalikan sebagai
   nilai (bukan dilempar), sehingga pesannya tampil jelas juga di produksi.
-- Admin: validasi lebih ketat saat mengubah map.
+- Admin: validasi lebih ketat saat mengubah map (batas durasi 7/14/30 terlalu
+  sempit, diperbaiki di 1.0.0).
 - Lencana pada banner detail map memakai komponen bersama dengan kontras
   minimal 7:1.
 
 ### Diperbaiki
 
+- Fase map: "Fase selanjutnya" kini berupa tautan (hanya fase aktif), ada
+  tautan "Fase sebelumnya", dan ajakan "Lanjut ke Fase N" saat fase selesai.
+- Admin dapat memilih parent phase di halaman Edit (mencegah parent diri sendiri
+  dan rantai fase yang berputar).
+- Ikon iPhone: apple touch icon 180x180 tanpa transparansi.
 - Kartu map di beranda: emoji pada label Robux diganti ikon agar konsisten.
 
 ## [0.7.1]
