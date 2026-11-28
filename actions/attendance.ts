@@ -14,6 +14,13 @@ import {
 type RewardType = "ROBUX" | "COIN" | "ITEM" | "XP" | "SPIN" | "OTHER";
 type DeliveryStatus = "NOT_SENT" | "PENDING" | "SENT";
 
+/**
+ * Batas waktu transaksi interaktif. Bawaan Prisma hanya 5 detik; saat database
+ * berjauhan dari server (tiap query butuh ratusan milidetik) transaksi yang
+ * normal bisa terpotong dengan galat "Transaction already closed".
+ */
+const TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 20_000 };
+
 function revalidateMap(slug: string) {
   revalidatePath(`/maps/${slug}`);
   revalidatePath("/dashboard");
@@ -138,20 +145,23 @@ export async function deleteUserMapRewardAction(
 export async function checkInAction(
   mapId: string,
 ): Promise<{ ok: true; day: number; completed: boolean } | ActionFailure> {
-  const { user, profile } = await requireUser();
+  // Cek login dan baca data map BERSAMAAN: keduanya tidak saling bergantung,
+  // dan tiap tahap berurutan menambah satu kali bolak-balik ke database.
+  const [{ user, profile }, map] = await Promise.all([
+    requireUser(),
+    prisma.map.findUnique({
+      where: { id: mapId },
+      select: {
+        id: true,
+        slug: true,
+        status: true,
+        durationDays: true,
+        resetMode: true,
+      },
+    }),
+  ]);
   const now = new Date();
   const timeZone = safeTimeZone(profile.timezone);
-
-  const map = await prisma.map.findUnique({
-    where: { id: mapId },
-    select: {
-      id: true,
-      slug: true,
-      status: true,
-      durationDays: true,
-      resetMode: true,
-    },
-  });
 
   if (!map || map.status !== "ACTIVE") {
     return fail("Map tidak tersedia.");
@@ -271,7 +281,7 @@ export async function checkInAction(
     });
 
     return { ok: true as const, day: nextDay, completed };
-  });
+  }, TRANSACTION_OPTIONS);
 
   revalidateMap(map.slug);
   return result;
@@ -444,7 +454,7 @@ export async function backfillAttendanceAction(input: {
     });
 
     return { ok: true as const, days: daysDone };
-  });
+  }, TRANSACTION_OPTIONS);
 
   revalidateMap(map.slug);
   return result;

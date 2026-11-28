@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Card, Chip } from "@heroui/react";
 import { setDeliveryStatusAction } from "@/actions/attendance";
+import { ArrowRight } from "lucide-react";
 import { useDialogs } from "@/components/dialog-provider";
 import { isActionFailure } from "@/lib/action-result";
 import { linkButton, skeuoButton } from "@/lib/ui";
@@ -233,7 +234,6 @@ function TrackerCard({ tracker }: { tracker: DashboardTracker }) {
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-default-200">
               <div
-                // className="h-full rounded-full bg-emerald-500 transition-all"
                 className="h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all"
                 style={{ width: `${robuxProgress}%` }}
               />
@@ -317,7 +317,8 @@ function TrackerCard({ tracker }: { tracker: DashboardTracker }) {
                 href={`/maps/${tracker.map.slug}`}
                 className={linkButton("secondary", "sm")}
               >
-                Buka tracker map →
+                Buka Tracker Map
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
               </Link>
             </div>
           ))}
