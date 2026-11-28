@@ -9,6 +9,8 @@ import {
   TextField,
 } from "@heroui/react";
 import { createMapAdminAction } from "@/actions/admin";
+import { useDialogs } from "@/components/dialog-provider";
+import { isActionFailure } from "@/lib/action-result";
 import { DEFAULT_RESET_MODE, resetModeOptions } from "@/lib/attendance/rules";
 import {
   inputClass,
@@ -25,8 +27,23 @@ type ParentMap = {
 };
 
 export function AdminMapNewForm({ parents }: { parents: ParentMap[] }) {
+  const { notify } = useDialogs();
+
+  async function submit(formData: FormData) {
+    // Jika berhasil, server mengarahkan kembali ke daftar map.
+    const result = await createMapAdminAction(formData);
+
+    if (isActionFailure(result)) {
+      await notify({
+        title: "Map gagal dibuat",
+        description: result.error,
+        tone: "danger",
+      });
+    }
+  }
+
   return (
-    <form action={createMapAdminAction} className="mt-8 space-y-5">
+    <form action={submit} className="mt-8 space-y-5">
       <TextField name="name" isRequired>
         <Label>Map Name</Label>
         <Input className={inputClass} />

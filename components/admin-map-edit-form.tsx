@@ -8,6 +8,8 @@ import {
   Select,
   TextField,
 } from "@heroui/react";
+import { useDialogs } from "@/components/dialog-provider";
+import { isActionFailure, type ActionFailure } from "@/lib/action-result";
 import { resetModeOptions } from "@/lib/attendance/rules";
 import {
   inputClass,
@@ -39,7 +41,7 @@ type AdminMapEditFormProps = {
   /** Map lain yang bisa dipilih sebagai fase sebelumnya. */
   parents: { id: string; name: string; phaseNumber: number }[];
   rewards: Reward[];
-  updateMapAdminAction: (formData: FormData) => Promise<void>;
+  updateMapAdminAction: (formData: FormData) => Promise<ActionFailure | void>;
   saveRewardsAction: (
     mapId: string,
     rewards: {
@@ -48,7 +50,7 @@ type AdminMapEditFormProps = {
       title: string;
       rewardType: "ROBUX" | "OTHER";
     }[],
-  ) => Promise<void>;
+  ) => Promise<ActionFailure | void>;
 };
 
 /**
@@ -63,6 +65,8 @@ export function AdminMapEditForm({
   updateMapAdminAction,
   saveRewardsAction,
 }: AdminMapEditFormProps) {
+  const { notify } = useDialogs();
+
   const rewardByDay = new Map(
     rewards.map((reward) => [reward.dayNumber, reward]),
   );
@@ -75,7 +79,18 @@ export function AdminMapEditForm({
     <>
       {/* Map Information */}
       <form
-        action={updateMapAdminAction}
+        action={async (formData) => {
+          // Jika berhasil, server mengarahkan kembali ke daftar map.
+          const result = await updateMapAdminAction(formData);
+
+          if (isActionFailure(result)) {
+            await notify({
+              title: "Map gagal disimpan",
+              description: result.error,
+              tone: "danger",
+            });
+          }
+        }}
         className="mt-8 grid gap-4 md:grid-cols-2"
       >
         <input type="hidden" name="id" value={map.id} />
@@ -201,7 +216,15 @@ export function AdminMapEditForm({
             };
           });
 
-          await saveRewardsAction(map.id, rewardsData);
+          const result = await saveRewardsAction(map.id, rewardsData);
+
+          if (isActionFailure(result)) {
+            await notify({
+              title: "Reward gagal disimpan",
+              description: result.error,
+              tone: "danger",
+            });
+          }
         }}
         className="mt-10 space-y-3"
       >
