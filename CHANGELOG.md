@@ -7,7 +7,19 @@ Pemetaan versi ke commit ada di `docs/GIT-TAGS.md`.
 
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 1.0.0.
+Belum ada perubahan setelah 1.0.1.
+
+## [1.0.1] - 2026-11-29
+
+### Diperbaiki
+
+- iPhone: halaman tidak lagi membesar sendiri saat kolom isian disentuh (teks
+  kolom 16px di layar sentuh dan layar sempit, tetap 14px di desktop). Ini juga
+  memperbaiki daftar Select yang tidak tampil saat halaman sedang membesar.
+- Kolom tanggal/jam pada dialog "Isi Absensi Sebelumnya" dibuat setinggi dan
+  selebar kolom lain (iOS menggambarnya lebih tinggi dan melebar).
+- Batas maksimum kolom tanggal ditetapkan sekali saat dialog dibuka, tidak lagi
+  berubah tiap detik saat picker tanggal terbuka.
 
 ## [1.0.0] - 2026-11-18
 

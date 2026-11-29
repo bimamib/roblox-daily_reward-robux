@@ -5,19 +5,20 @@ adalah rilis publik pertama (situs sudah di-deploy).
 
 ## 1. Daftar tag
 
-| Tag      | Commit / titik                  | Isi                                                    | Status                   |
-| -------- | ------------------------------- | ------------------------------------------------------ | ------------------------ |
-| `v0.1.0` | `0954ffa`                       | Tracker absensi, reward pribadi, dashboard             | sudah ada                |
-| `v0.2.0` | `e55cb4a`                       | Tema terang/gelap, target Robux pribadi                | sudah ada                |
-| `v0.3.0` | `1ca677a`                       | Sidebar, navbar, panel admin                           | sudah ada                |
-| `v0.4.0` | `31ce0bf`                       | Ikon, tombol skeuomorphic, dialog HeroUI               | sudah ada                |
-| `v0.5.0` | `5869d7b`                       | Validasi link, laporan map, verifikasi admin           | sudah ada                |
-| `v0.6.0` | `47d767a`                       | Footer, tampil password, perbaikan form                | sudah ada                |
-| `v0.7.0` | `7827ac3`                       | SEO, font Inter, siap deploy                           | sudah ada                |
-| `v0.7.1` | `7e636b7`                       | Perbaikan word wrap                                    | cek: `git tag -l v0.7.1` |
-| `v0.8.0` | commit docs saat itu            | Aturan reset, isi mundur, badge, fase map, ikon iPhone | sudah ada                |
-| `v0.9.0` | commit ring fokus (bagian 3)    | Perbaikan focus ring                                   | **belum**                |
-| `v1.0.0` | commit docs terakhir (bagian 4) | Rilis publik pertama                                   | **belum**                |
+| Tag      | Commit / titik                     | Isi                                                    | Status                   |
+| -------- | ---------------------------------- | ------------------------------------------------------ | ------------------------ |
+| `v0.1.0` | `0954ffa`                          | Tracker absensi, reward pribadi, dashboard             | sudah ada                |
+| `v0.2.0` | `e55cb4a`                          | Tema terang/gelap, target Robux pribadi                | sudah ada                |
+| `v0.3.0` | `1ca677a`                          | Sidebar, navbar, panel admin                           | sudah ada                |
+| `v0.4.0` | `31ce0bf`                          | Ikon, tombol skeuomorphic, dialog HeroUI               | sudah ada                |
+| `v0.5.0` | `5869d7b`                          | Validasi link, laporan map, verifikasi admin           | sudah ada                |
+| `v0.6.0` | `47d767a`                          | Footer, tampil password, perbaikan form                | sudah ada                |
+| `v0.7.0` | `7827ac3`                          | SEO, font Inter, siap deploy                           | sudah ada                |
+| `v0.7.1` | `7e636b7`                          | Perbaikan word wrap                                    | cek: `git tag -l v0.7.1` |
+| `v0.8.0` | commit docs saat itu               | Aturan reset, isi mundur, badge, fase map, ikon iPhone | sudah ada                |
+| `v0.9.0` | commit ring fokus (bagian 3)       | Perbaikan focus ring                                   | **belum**                |
+| `v1.0.0` | commit docs terakhir (bagian 4)    | Rilis publik pertama                                   | sudah ada                |
+| `v1.0.1` | commit perbaikan iPhone (bagian 6) | Perbaikan zoom otomatis dan kolom tanggal              | **belum**                |
 
 Cek apa saja yang sudah ada di tag `v0.8.0` (agar changelog akurat):
 
@@ -102,3 +103,24 @@ dan buat ulang di commit yang benar.
 
 Rilis berikutnya: `npm version patch -m "chore(release): %s"` (atau `minor`),
 lalu `git push origin main --follow-tags`.
+
+## 6. Perbaikan kecil: v1.0.1
+
+Perbaikan kecil tanpa fitur baru, jadi naik PATCH (`1.0.0` menjadi `1.0.1`).
+
+```powershell
+git add app/globals.css lib/ui.ts components/attendance-client.tsx
+git commit -m "fix(mobile): stop iOS input auto-zoom and size the date field like other fields" -m "iOS Safari zooms into inputs with a font size below 16px, which also hid Select popovers while zoomed. Fields use 16px on touch devices and narrow screens. The datetime-local field gets explicit height, width, and alignment."
+
+git add CHANGELOG.md docs/GIT-TAGS.md
+git commit -m "docs: update changelog and tag guide for v1.0.1"
+
+git tag -a v1.0.1 HEAD -m "v1.0.1 - Perbaikan zoom otomatis dan kolom tanggal di iPhone"
+
+git push origin main
+git push origin --tags
+git tag -n          # pastikan v1.0.1 muncul
+```
+
+Di GitHub, rilis `v1.0.1` **tidak** dicentang pre-release. Catatannya ambil dari
+bagian `[1.0.1]` di `CHANGELOG.md`.
