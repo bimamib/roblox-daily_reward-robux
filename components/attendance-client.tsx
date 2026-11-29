@@ -34,6 +34,7 @@ import {
   type ResetMode,
 } from "@/lib/attendance/rules";
 import {
+  dateTimeInputClass,
   inputClass,
   listBoxClass,
   optionClass,
@@ -173,6 +174,10 @@ export function AttendanceClient({
   const [backfillOpen, setBackfillOpen] = useState(false);
   const [backfillDays, setBackfillDays] = useState("1");
   const [backfillAt, setBackfillAt] = useState("");
+  // Batas "tidak boleh di masa depan" ditetapkan SEKALI saat dialog dibuka.
+  // Jika dihitung ulang tiap detik, atribut `max` berubah terus saat picker
+  // tanggal bawaan perangkat sedang terbuka.
+  const [backfillMax, setBackfillMax] = useState("");
 
   // State form diisi langsung dari data hari 1 pada render pertama,
   // sehingga nilai tidak "berubah sendiri" sesaat setelah halaman tampil.
@@ -339,7 +344,10 @@ export function AttendanceClient({
 
   function openBackfill() {
     setBackfillDays("1");
-    setBackfillAt(toLocalInputValue(Date.now()));
+    const opened = toLocalInputValue(Date.now());
+
+    setBackfillAt(opened);
+    setBackfillMax(opened);
     setBackfillOpen(true);
   }
 
@@ -1020,9 +1028,9 @@ export function AttendanceClient({
               <TextField value={backfillAt} onChange={setBackfillAt} isRequired>
                 <Label>Kapan terakhir absen?</Label>
                 <Input
-                  className={inputClass}
+                  className={dateTimeInputClass}
                   type="datetime-local"
-                  max={toLocalInputValue(now)}
+                  max={backfillMax}
                 />
                 <p className="mt-1 text-xs text-[color:var(--text-muted)]">
                   Memakai jam perangkatmu. Absen terakhir tidak boleh terlalu

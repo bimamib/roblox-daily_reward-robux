@@ -1010,3 +1010,57 @@ html.light {
   outline: 2px solid var(--accent) !important;
   outline-offset: -2px !important;
 }
+
+/* =========================================================
+   PERANGKAT SENTUH (iPhone/iPad): cegah zoom otomatis
+   iOS Safari membesarkan halaman saat kolom isian berhuruf di bawah
+   16px disentuh. Kolom kita 14px (text-sm), sehingga halaman ikut
+   membesar, bergeser, dan daftar Select tidak tampil. Di layar sentuh
+   dan layar sempit, teks kolom dibuat 16px; di desktop tetap 14px.
+   ========================================================= */
+@media (pointer: coarse), (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ),
+  textarea,
+  select,
+  .field-ring,
+  .field-ring * {
+    font-size: 16px !important;
+  }
+}
+
+/* =========================================================
+   KOLOM TANGGAL/JAM (type="datetime-local")
+   iOS Safari menggambarnya lebih tinggi dan melebar keluar kotak.
+   Disamakan dengan field lain: tinggi 36px, lebar mengikuti wadah,
+   teks rata kiri. Tinggi dibentuk dari padding agar teks tetap di tengah.
+   ========================================================= */
+.field-datetime {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 7px 12px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.field-datetime::-webkit-date-and-time-value {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  line-height: 20px;
+  text-align: left;
+}
+
+.field-datetime::-webkit-datetime-edit {
+  padding: 0;
+  line-height: 20px;
+}

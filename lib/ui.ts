@@ -85,6 +85,15 @@ const fieldBase = `field-ring w-full min-w-0 rounded-xl border border-[color:var
 export const inputClass = `h-9 ${fieldBase}`;
 
 /**
+ * Kolom tanggal/jam bawaan browser (`type="datetime-local"`).
+ *
+ * iOS Safari menggambarnya dengan tinggi, lebar, dan perataan teks sendiri
+ * (lebih tinggi dan melebar keluar kotak). Class penanda `field-datetime`
+ * dipakai aturan khusus di app/globals.css agar ukurannya sama dengan field lain.
+ */
+export const dateTimeInputClass = `${inputClass} field-datetime`;
+
+/**
  * <InputGroup> HeroUI (kolom + tombol/ikon di dalamnya, mis. show password).
  * Kotak luar membawa border, background, dan focus ring (lewat focus-within);
  * <InputGroup.Input> di dalamnya dibuat polos.
