@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Card } from "@heroui/react";
 import {
+  ArrowRight,
   BadgeCheck,
   CalendarDays,
   CircleAlert,
@@ -111,8 +112,9 @@ export function MapCard({
               Fase {map.phaseNumber ?? 1}
             </span>
 
-            <span className="shrink-0 text-sm font-bold text-violet-500 transition group-hover:translate-x-0.5">
-              Lihat Detail →
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-violet-500 transition group-hover:translate-x-0.5">
+              Lihat Detail
+              <ArrowRight className="size-4" aria-hidden="true" />
             </span>
           </div>
         </Card.Content>
