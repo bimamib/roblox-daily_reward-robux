@@ -14,6 +14,9 @@ import {
   TextField,
 } from "@heroui/react";
 import { History } from "lucide-react";
+import type { CalendarDate, Time } from "@internationalized/date";
+import { LastAttendancePicker } from "@/components/last-attendance-picker";
+import { combineDateTime, nowForPickers } from "@/lib/attendance/picker";
 import {
   backfillAttendanceAction,
   checkInAction,
@@ -34,7 +37,6 @@ import {
   type ResetMode,
 } from "@/lib/attendance/rules";
 import {
-  dateTimeInputClass,
   inputClass,
   listBoxClass,
   optionClass,
@@ -114,16 +116,6 @@ function Spinner() {
   );
 }
 
-/** "YYYY-MM-DDTHH:mm" waktu perangkat, format yang dipahami <input type="datetime-local">. */
-function toLocalInputValue(ms: number) {
-  const date = new Date(ms);
-  const pad = (value: number) => String(value).padStart(2, "0");
-
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
-    date.getDate(),
-  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
 /**
  * Waktu sekarang yang diperbarui tiap detik. Nilai awal berasal dari server,
  * sehingga HTML server dan render pertama di browser identik (tanpa error
@@ -173,11 +165,9 @@ export function AttendanceClient({
   // Dialog "Isi absensi sebelumnya"
   const [backfillOpen, setBackfillOpen] = useState(false);
   const [backfillDays, setBackfillDays] = useState("1");
-  const [backfillAt, setBackfillAt] = useState("");
-  // Batas "tidak boleh di masa depan" ditetapkan SEKALI saat dialog dibuka.
-  // Jika dihitung ulang tiap detik, atribut `max` berubah terus saat picker
-  // tanggal bawaan perangkat sedang terbuka.
-  const [backfillMax, setBackfillMax] = useState("");
+  // Tanggal dan jam absen terakhir (nilai DatePicker dan TimeField HeroUI).
+  const [backfillDate, setBackfillDate] = useState<CalendarDate | null>(null);
+  const [backfillTime, setBackfillTime] = useState<Time | null>(null);
 
   // State form diisi langsung dari data hari 1 pada render pertama,
   // sehingga nilai tidak "berubah sendiri" sesaat setelah halaman tampil.
@@ -343,17 +333,16 @@ export function AttendanceClient({
   }
 
   function openBackfill() {
-    setBackfillDays("1");
-    const opened = toLocalInputValue(Date.now());
+    const initial = nowForPickers();
 
-    setBackfillAt(opened);
-    setBackfillMax(opened);
+    setBackfillDays("1");
+    setBackfillDate(initial.date);
+    setBackfillTime(initial.time);
     setBackfillOpen(true);
   }
 
   async function submitBackfill() {
     const days = Number(backfillDays);
-    const when = new Date(backfillAt);
 
     if (!Number.isInteger(days) || days < 1 || days > map.durationDays) {
       await notify({
@@ -364,10 +353,21 @@ export function AttendanceClient({
       return;
     }
 
-    if (!backfillAt || Number.isNaN(when.getTime())) {
+    if (!backfillDate || !backfillTime) {
       await notify({
         title: "Waktu absen terakhir belum diisi",
         description: "Pilih tanggal dan jam absen terakhirmu.",
+        tone: "warning",
+      });
+      return;
+    }
+
+    const when = combineDateTime(backfillDate, backfillTime);
+
+    if (Number.isNaN(when.getTime())) {
+      await notify({
+        title: "Waktu absen terakhir tidak valid",
+        description: "Periksa kembali tanggal dan jam absen terakhirmu.",
         tone: "warning",
       });
       return;
@@ -1025,18 +1025,17 @@ export function AttendanceClient({
                 </p>
               </TextField>
 
-              <TextField value={backfillAt} onChange={setBackfillAt} isRequired>
-                <Label>Kapan terakhir absen?</Label>
-                <Input
-                  className={dateTimeInputClass}
-                  type="datetime-local"
-                  max={backfillMax}
-                />
-                <p className="mt-1 text-xs text-[color:var(--text-muted)]">
-                  Memakai jam perangkatmu. Absen terakhir tidak boleh terlalu
-                  lama: streak harus masih hidup menurut aturan reset map ini.
-                </p>
-              </TextField>
+              <LastAttendancePicker
+                date={backfillDate}
+                time={backfillTime}
+                onDateChange={setBackfillDate}
+                onTimeChange={setBackfillTime}
+              />
+
+              <p className="text-xs text-[color:var(--text-muted)]">
+                Memakai jam perangkatmu. Absen terakhir tidak boleh terlalu
+                lama: streak harus masih hidup menurut aturan reset map ini.
+              </p>
             </Modal.Body>
 
             <Modal.Footer>
