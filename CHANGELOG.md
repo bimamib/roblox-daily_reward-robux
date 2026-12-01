@@ -7,7 +7,25 @@ Pemetaan versi ke commit ada di `docs/GIT-TAGS.md`.
 
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 1.0.1.
+### Diubah
+
+- Dialog "Isi Absensi Sebelumnya" memakai DatePicker (kalender dan pemilih tahun)
+  dan TimeField HeroUI sebagai pengganti kolom tanggal/jam bawaan browser.
+  Kolom tanggal dan jam sama tinggi dan membulat, ikon kalender dan jam sama,
+  tanggal di masa depan tidak bisa dipilih, dan ada pratinjau tanggal lengkap.
+
+### Dihapus
+
+- Gaya khusus `field-datetime` untuk `datetime-local` (tidak dipakai lagi).
+
+### Diperbaiki
+
+- iPhone: dialog tidak lagi terdorong ke atas saat mengetik tanggal atau jam
+  secara manual. Dialog menjadi area gulir setinggi area yang terlihat (sehingga
+  yang digulir adalah dialog, bukan halaman latar), dan menempel di atas layar
+  selama keyboard terbuka. Berlaku juga untuk dialog "Laporkan map".
+- Jarak kiri dan kanan kolom tanggal dan jam disamakan dengan input lain (12px).
+- Judul "Kapan terakhir absen?" memakai warna yang sama dengan label lain.
 
 ## [1.0.1] - 2026-11-29
 
