@@ -38,6 +38,8 @@ import {
 } from "@/lib/attendance/rules";
 import {
   inputClass,
+  modalDialogClass,
+  modalLayerClass,
   listBoxClass,
   optionClass,
   popoverClass,
@@ -984,12 +986,13 @@ export function AttendanceClient({
 
       {/* DIALOG: ISI ABSENSI SEBELUMNYA */}
       <Modal.Backdrop
+        className={modalLayerClass}
         variant="blur"
         isOpen={backfillOpen}
         onOpenChange={setBackfillOpen}
       >
-        <Modal.Container>
-          <Modal.Dialog className="sm:max-w-[460px]">
+        <Modal.Container className={modalLayerClass}>
+          <Modal.Dialog className={`${modalDialogClass} sm:max-w-[460px]`}>
             <Modal.CloseTrigger />
 
             <Modal.Header>

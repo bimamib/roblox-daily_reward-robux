@@ -1022,3 +1022,47 @@ html.light {
     font-size: 16px !important;
   }
 }
+
+/* =========================================================
+   DIALOG (HeroUI Modal): aman untuk keyboard layar sentuh
+   Dialog menjadi area gulir setinggi area yang terlihat, sehingga
+   pustaka menggulir DIALOG (bukan halaman latar) saat kolom di dalamnya
+   difokus. Saat keyboard terbuka (html[data-keyboard], diatur oleh
+   components/viewport-vars.tsx), dialog menempel di atas layar.
+   ========================================================= */
+.app-modal-dialog {
+  max-height: calc(var(--vv-h, 100dvh) - 1.5rem) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+html[data-keyboard="true"] .app-modal-layer {
+  align-items: flex-start !important;
+}
+
+html[data-keyboard="true"] .app-modal-dialog {
+  margin-top: 0.75rem !important;
+  margin-bottom: auto !important;
+}
+
+/* =========================================================
+   KOLOM TANGGAL & JAM: jarak kiri/kanan sama dengan input lain
+   Jarak 12px dibuat oleh kotak kolom (class di komponen); jarak bawaan
+   komponen HeroUI di dalamnya dinolkan agar tidak menumpuk.
+   Area sentuh tombol kalender tetap 32px.
+   ========================================================= */
+.field-segments > * {
+  padding-inline: 0 !important;
+}
+
+.field-segments > :first-child > :first-child {
+  padding-left: 0 !important;
+}
+
+.field-segments button {
+  min-width: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 8px !important;
+  margin: -8px !important;
+}

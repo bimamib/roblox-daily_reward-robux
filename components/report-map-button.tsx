@@ -17,6 +17,8 @@ import { useDialogs } from "@/components/dialog-provider";
 import { reportReasons } from "@/lib/report-reasons";
 import {
   listBoxClass,
+  modalDialogClass,
+  modalLayerClass,
   optionClass,
   popoverClass,
   selectTriggerClass,
@@ -93,9 +95,14 @@ export function ReportMapButton({
         Laporkan map
       </Button>
 
-      <Modal.Backdrop variant="blur" isOpen={open} onOpenChange={setOpen}>
-        <Modal.Container>
-          <Modal.Dialog className="sm:max-w-[440px]">
+      <Modal.Backdrop
+        className={modalLayerClass}
+        variant="blur"
+        isOpen={open}
+        onOpenChange={setOpen}
+      >
+        <Modal.Container className={modalLayerClass}>
+          <Modal.Dialog className={`${modalDialogClass} sm:max-w-[440px]`}>
             <Modal.CloseTrigger />
 
             <Modal.Header>

@@ -58,6 +58,22 @@ export function linkButton(
 }
 
 /* ------------------------------------------------------------------ */
+/* Dialog                                                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Class penanda untuk dialog (HeroUI Modal) yang berisi kolom isian.
+ * Aturannya ada di app/globals.css (bagian "DIALOG"): dialog menjadi area gulir
+ * setinggi area yang terlihat, dan saat keyboard layar sentuh terbuka dialog
+ * menempel di atas layar agar tidak terdorong keluar.
+ *
+ * Pasang `modalLayerClass` pada Modal.Backdrop DAN Modal.Container, dan
+ * `modalDialogClass` pada Modal.Dialog.
+ */
+export const modalLayerClass = "app-modal-layer";
+export const modalDialogClass = "app-modal-dialog";
+
+/* ------------------------------------------------------------------ */
 /* Field                                                               */
 /* ------------------------------------------------------------------ */
 

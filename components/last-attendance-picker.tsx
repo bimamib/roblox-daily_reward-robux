@@ -57,7 +57,10 @@ export function LastAttendancePicker({
 
   return (
     <div role="group" aria-labelledby={headingId} className="min-w-0">
-      <p id={headingId} className="mb-1.5 text-sm font-medium">
+      <p
+        id={headingId}
+        className="mb-1.5 text-sm font-medium text-[color:var(--text-secondary)]"
+      >
         Kapan terakhir absen?
         <span className="ml-0.5 text-danger" aria-hidden="true">
           *
@@ -88,7 +91,7 @@ export function LastAttendancePicker({
             </DateField.Suffix>
           </DateField.Group>
 
-          <DatePicker.Popover className="rounded-2xl shadow-lg">
+          <DatePicker.Popover className="rounded-2xl shadow-lg border">
             <Calendar aria-label="Tanggal absen terakhir">
               <Calendar.Header>
                 <Calendar.YearPickerTrigger>
