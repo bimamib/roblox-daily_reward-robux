@@ -1017,11 +1017,6 @@ html.light {
    agar halaman tidak membesar sendiri saat disentuh.
    ========================================================= */
 @media (pointer: coarse), (max-width: 767px) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
-      [type="file"]
-    ),
-  textarea,
-  select,
   .field-segments,
   .field-segments * {
     font-size: 16px !important;
