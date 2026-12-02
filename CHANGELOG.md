@@ -7,6 +7,34 @@ Pemetaan versi ke commit ada di `docs/GIT-TAGS.md`.
 
 ## [Belum dirilis]
 
+Belum ada perubahan setelah 1.1.2.
+
+## [1.1.2] - 2026-12-02
+
+### Diperbaiki
+
+- iPhone: zoom otomatis saat kolom disentuh dicegah dengan lapisan pengaman.
+  Ukuran teks 16px di layar sempit kini juga diatur langsung oleh class komponen
+  (`text-base md:text-sm`), tidak hanya oleh CSS global, dan aturan global
+  mencakup segmen tanggal/jam (`role="spinbutton"`, `contenteditable`).
+- iPhone: dialog yang berisi kolom isian digeser sesuai pergeseran area terlihat
+  saat keyboard terbuka, agar tidak terdorong keluar layar.
+- CSS mobile disatukan menjadi satu blok di `globals.css` (menggantikan beberapa
+  blok yang ditempel bertahap) beserta perintah pemeriksaannya.
+
+## [1.1.1] - 2026-12-02
+
+### Diperbaiki
+
+- iPhone: dialog tidak lagi terdorong ke atas saat mengetik tanggal atau jam
+  secara manual. Dialog menjadi area gulir setinggi area yang terlihat (sehingga
+  yang digulir adalah dialog, bukan halaman latar), dan menempel di atas layar
+  selama keyboard terbuka. Berlaku juga untuk dialog "Laporkan map".
+- Jarak kiri dan kanan kolom tanggal dan jam disamakan dengan input lain (12px).
+- Judul "Kapan terakhir absen?" memakai warna yang sama dengan label lain.
+
+## [1.1.0]
+
 ### Diubah
 
 - Dialog "Isi Absensi Sebelumnya" memakai DatePicker (kalender dan pemilih tahun)
@@ -17,15 +45,6 @@ Pemetaan versi ke commit ada di `docs/GIT-TAGS.md`.
 ### Dihapus
 
 - Gaya khusus `field-datetime` untuk `datetime-local` (tidak dipakai lagi).
-
-### Diperbaiki
-
-- iPhone: dialog tidak lagi terdorong ke atas saat mengetik tanggal atau jam
-  secara manual. Dialog menjadi area gulir setinggi area yang terlihat (sehingga
-  yang digulir adalah dialog, bukan halaman latar), dan menempel di atas layar
-  selama keyboard terbuka. Berlaku juga untuk dialog "Laporkan map".
-- Jarak kiri dan kanan kolom tanggal dan jam disamakan dengan input lain (12px).
-- Judul "Kapan terakhir absen?" memakai warna yang sama dengan label lain.
 
 ## [1.0.1] - 2026-11-29
 
