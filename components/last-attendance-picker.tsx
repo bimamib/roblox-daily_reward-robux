@@ -29,7 +29,7 @@ import {
  * memperbesar halaman.
  */
 const groupClass =
-  "field-ring-within field-segments h-9 w-full min-w-0 whitespace-nowrap rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] px-3 text-sm text-[color:var(--text)] shadow-none ring-0 ring-offset-0";
+  "field-ring-within field-segments h-9 w-full min-w-0 whitespace-nowrap rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] px-3 text-base md:text-sm text-[color:var(--text)] shadow-none ring-0 ring-offset-0";
 
 /** Ikon kalender dan jam memakai set, ukuran, dan warna yang sama. */
 const iconClass = "size-4 shrink-0 text-[color:var(--text-muted)]";
@@ -91,7 +91,7 @@ export function LastAttendancePicker({
             </DateField.Suffix>
           </DateField.Group>
 
-          <DatePicker.Popover className="rounded-2xl shadow-lg border">
+          <DatePicker.Popover className="rounded-2xl shadow-lg">
             <Calendar aria-label="Tanggal absen terakhir">
               <Calendar.Header>
                 <Calendar.YearPickerTrigger>

@@ -17,6 +17,7 @@ import { useDialogs } from "@/components/dialog-provider";
 import { reportReasons } from "@/lib/report-reasons";
 import {
   listBoxClass,
+  modalBackdropClass,
   modalDialogClass,
   modalLayerClass,
   optionClass,
@@ -96,7 +97,7 @@ export function ReportMapButton({
       </Button>
 
       <Modal.Backdrop
-        className={modalLayerClass}
+        className={`${modalLayerClass} ${modalBackdropClass}`}
         variant="blur"
         isOpen={open}
         onOpenChange={setOpen}

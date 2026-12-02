@@ -1011,25 +1011,42 @@ html.light {
   outline-offset: -2px !important;
 }
 
-/* =========================================================
-   TANGGAL & JAM (components/last-attendance-picker.tsx)
-   Segmen tanggal/jam bisa diketik; di iPhone teksnya harus 16px
-   agar halaman tidak membesar sendiri saat disentuh.
-   ========================================================= */
+/*=========================================================
+  MOBILE (iPhone/iPad): SATU BLOK
+  Menggantikan semua blok mobile yang ditempel sebelumnya
+  (PERANGKAT SENTUH, KOLOM TANGGAL/JAM, TANGGAL & JAM, DIALOG).
+  ========================================================= 
+*/
+
+/* 1) Cegah zoom otomatis.
+   iOS Safari membesarkan halaman saat kolom yang bisa diketik berhuruf di
+   bawah 16px disentuh. Semua kolom (termasuk segmen tanggal dan jam, yang
+   bukan <input> biasa) dibuat 16px di layar sentuh dan layar sempit.
+   Di desktop tetap 14px. */
 @media (pointer: coarse), (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="hidden"]),
+  textarea,
+  select,
+  [contenteditable]:not([contenteditable="false"]),
+  [role="spinbutton"],
+  [role="combobox"],
+  .field-ring,
+  .field-ring *,
   .field-segments,
   .field-segments * {
     font-size: 16px !important;
   }
 }
 
-/* =========================================================
-   DIALOG (HeroUI Modal): aman untuk keyboard layar sentuh
-   Dialog menjadi area gulir setinggi area yang terlihat, sehingga
-   pustaka menggulir DIALOG (bukan halaman latar) saat kolom di dalamnya
-   difokus. Saat keyboard terbuka (html[data-keyboard], diatur oleh
-   components/viewport-vars.tsx), dialog menempel di atas layar.
-   ========================================================= */
+/* 2) Dialog (HeroUI Modal) aman untuk keyboard layar sentuh.
+   Dialog menjadi area gulir setinggi area yang terlihat, sehingga pustaka
+   menggulir DIALOG (bukan halaman latar) saat kolom di dalamnya difokus.
+   Saat keyboard terbuka (html[data-keyboard], diatur oleh
+   components/viewport-vars.tsx) dialog menempel di atas layar, dan lapisan
+   terluar digeser sebesar pergeseran area terlihat agar tidak terdorong
+   keluar layar. */
 .app-modal-dialog {
   max-height: calc(var(--vv-h, 100dvh) - 1.5rem) !important;
   overflow-y: auto !important;
@@ -1045,12 +1062,14 @@ html[data-keyboard="true"] .app-modal-dialog {
   margin-bottom: auto !important;
 }
 
-/* =========================================================
-   KOLOM TANGGAL & JAM: jarak kiri/kanan sama dengan input lain
+html[data-keyboard="true"] .app-modal-backdrop {
+  transform: translateY(var(--vv-top, 0px)) !important;
+}
+
+/* 3) Kolom tanggal dan jam: jarak kiri/kanan sama dengan input lain.
    Jarak 12px dibuat oleh kotak kolom (class di komponen); jarak bawaan
-   komponen HeroUI di dalamnya dinolkan agar tidak menumpuk.
-   Area sentuh tombol kalender tetap 32px.
-   ========================================================= */
+   komponen HeroUI di dalamnya dinolkan agar tidak menumpuk. Area sentuh
+   tombol kalender tetap 32px. */
 .field-segments > * {
   padding-inline: 0 !important;
 }
