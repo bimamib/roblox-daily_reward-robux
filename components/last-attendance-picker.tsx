@@ -91,7 +91,7 @@ export function LastAttendancePicker({
             </DateField.Suffix>
           </DateField.Group>
 
-          <DatePicker.Popover className="rounded-2xl shadow-lg">
+          <DatePicker.Popover className="rounded-2xl shadow-lg border">
             <Calendar aria-label="Tanggal absen terakhir">
               <Calendar.Header>
                 <Calendar.YearPickerTrigger>
