@@ -8,6 +8,7 @@ import { getViewportState } from "@/lib/viewport";
  * keyboard layar sentuh muncul:
  *
  *   --vv-h                 tinggi area terlihat (di atas keyboard)
+ *   --vv-top               pergeseran area terlihat dari puncak jendela
  *   html[data-keyboard]    ada saat keyboard terbuka
  *
  * Dipakai oleh aturan `.app-modal-*` di app/globals.css. Tidak menampilkan apa
@@ -20,6 +21,7 @@ export function ViewportVars() {
     if (!viewport) return;
 
     const root = document.documentElement;
+    let frame = 0;
 
     function update() {
       if (!viewport) return;
@@ -28,6 +30,7 @@ export function ViewportVars() {
         window.innerHeight,
         viewport.height,
         viewport.scale,
+        viewport.offsetTop,
       );
 
       if (state.height === null) {
@@ -36,6 +39,8 @@ export function ViewportVars() {
         root.style.setProperty("--vv-h", `${state.height}px`);
       }
 
+      root.style.setProperty("--vv-top", `${state.offsetTop}px`);
+
       if (state.keyboardOpen) {
         root.dataset.keyboard = "true";
       } else {
@@ -43,12 +48,28 @@ export function ViewportVars() {
       }
     }
 
+    // Satu pembaruan per frame, agar tidak berat saat area terlihat bergeser.
+    function schedule() {
+      if (frame) return;
+
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    }
+
     update();
-    viewport.addEventListener("resize", update);
+    viewport.addEventListener("resize", schedule);
+    viewport.addEventListener("scroll", schedule);
 
     return () => {
-      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("resize", schedule);
+      viewport.removeEventListener("scroll", schedule);
+
+      if (frame) cancelAnimationFrame(frame);
+
       root.style.removeProperty("--vv-h");
+      root.style.removeProperty("--vv-top");
       delete root.dataset.keyboard;
     };
   }, []);

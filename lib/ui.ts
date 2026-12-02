@@ -67,11 +67,14 @@ export function linkButton(
  * setinggi area yang terlihat, dan saat keyboard layar sentuh terbuka dialog
  * menempel di atas layar agar tidak terdorong keluar.
  *
- * Pasang `modalLayerClass` pada Modal.Backdrop DAN Modal.Container, dan
+ * Pasang `modalLayerClass` pada Modal.Backdrop DAN Modal.Container,
+ * `modalBackdropClass` tambahan hanya pada Modal.Backdrop, dan
  * `modalDialogClass` pada Modal.Dialog.
  */
 export const modalLayerClass = "app-modal-layer";
 export const modalDialogClass = "app-modal-dialog";
+/** Hanya untuk Modal.Backdrop (lapisan terluar): dipakai koreksi posisi saat keyboard terbuka. */
+export const modalBackdropClass = "app-modal-backdrop";
 
 /* ------------------------------------------------------------------ */
 /* Field                                                               */
@@ -95,7 +98,7 @@ export const modalDialogClass = "app-modal-dialog";
  * aturan global memastikan hanya satu cincin yang tampil.
  */
 
-const fieldBase = `field-ring w-full min-w-0 rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] px-3 text-sm text-[color:var(--text)] shadow-none ring-0 ring-offset-0 outline-none transition-colors`;
+const fieldBase = `field-ring w-full min-w-0 rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] px-3 text-base md:text-sm text-[color:var(--text)] shadow-none ring-0 ring-offset-0 outline-none transition-colors`;
 
 /** <Input> HeroUI atau <input> biasa. */
 export const inputClass = `h-9 ${fieldBase}`;
@@ -106,7 +109,7 @@ export const inputClass = `h-9 ${fieldBase}`;
  * <InputGroup.Input> di dalamnya dibuat polos.
  */
 export const inputGroupClass =
-  "field-ring-within flex h-9 w-full min-w-0 items-center rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] text-sm text-[color:var(--text)] shadow-none ring-0 ring-offset-0 outline-none transition-colors";
+  "field-ring-within flex h-9 w-full min-w-0 items-center rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] text-base md:text-sm text-[color:var(--text)] shadow-none ring-0 ring-offset-0 outline-none transition-colors";
 
 /**
  * `rounded-[inherit]` penting: saat password manager mengisi kolom, Chrome
@@ -115,7 +118,7 @@ export const inputGroupClass =
  * melengkung di kiri atas/bawah dan menimbulkan garis ganda tipis.
  */
 export const inputGroupInputClass =
-  "field-ring-none h-full min-w-0 flex-1 rounded-[inherit] border-0 bg-transparent px-3 text-sm shadow-none ring-0 ring-offset-0 outline-none";
+  "field-ring-none h-full min-w-0 flex-1 rounded-[inherit] border-0 bg-transparent px-3 text-base md:text-sm shadow-none ring-0 ring-offset-0 outline-none";
 
 /**
  * <Select.Trigger> HeroUI (tinggi sama dengan input).
@@ -124,7 +127,7 @@ export const inputGroupInputClass =
  * vertikal (items-center, tanpa padding atas-bawah). Tanpa ini, di layar kecil
  * teks nilai bawaan HeroUI (16px) membuat teks turun dari tengah.
  */
-export const selectTriggerClass = `flex h-9 items-center justify-between gap-2 py-0 leading-5 [&_*]:py-0 [&_*]:text-sm [&_*]:leading-5 ${fieldBase}`;
+export const selectTriggerClass = `flex h-9 items-center justify-between gap-2 py-0 leading-5 [&_*]:py-0 [&_*]:text-base md:[&_*]:text-sm [&_*]:leading-5 ${fieldBase}`;
 
 /**
  * Textarea dibuat dari dua bagian:
@@ -142,7 +145,7 @@ export const textareaShellClass =
   "field-ring-within flex w-full min-w-0 rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] p-1 ring-0 ring-offset-0 transition-colors";
 
 export const textareaClass =
-  "field-ring-none block min-h-24 w-full min-w-0 resize-y rounded-lg border-0 bg-transparent px-2 py-1.5 text-sm text-[color:var(--text)] shadow-none outline-none ring-0 ring-offset-0 [&::-webkit-scrollbar-track]:bg-transparent!";
+  "field-ring-none block min-h-24 w-full min-w-0 resize-y rounded-lg border-0 bg-transparent px-2 py-1.5 text-base md:text-sm text-[color:var(--text)] shadow-none outline-none ring-0 ring-offset-0 [&::-webkit-scrollbar-track]:bg-transparent!";
 
 /** <Select.Popover>, <ListBox>, dan <ListBox.Item>. */
 export const popoverClass = "rounded-xl p-1 shadow-lg";
