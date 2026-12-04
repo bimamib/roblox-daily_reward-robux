@@ -1040,26 +1040,39 @@ html.light {
   }
 }
 
-/* 2) Dialog (HeroUI Modal) aman untuk keyboard layar sentuh.
-   Dialog menjadi area gulir setinggi area yang terlihat, sehingga pustaka
-   menggulir DIALOG (bukan halaman latar) saat kolom di dalamnya difokus.
-   Saat keyboard terbuka (html[data-keyboard], diatur oleh
-   components/viewport-vars.tsx) dialog menempel di atas layar, dan lapisan
-   terluar digeser sebesar pergeseran area terlihat agar tidak terdorong
-   keluar layar. */
+/* 2) Dialog (HeroUI Modal) yang berisi kolom isian.
+   a. Dialog menjadi area gulir setinggi area yang terlihat, sehingga pustaka
+      menggulir DIALOG (bukan halaman latar) saat kolom di dalamnya difokus.
+   b. Di layar sentuh dialog SELALU menempel di atas layar. iOS menggeser
+      halaman hanya jika kolom yang difokus berada di bawah keyboard; dengan
+      dialog di atas, kolom sudah terlihat sebelum keyboard muncul, jadi tidak
+      ada yang bergeser. (Menunggu keyboard terdeteksi terlambat: iOS sudah
+      menggeser halaman saat jari menyentuh.)
+   c. Jika area terlihat tetap bergeser, lapisan terluar digeser sebesar itu
+      (html[data-keyboard] dan --vv-top diatur components/viewport-vars.tsx).
+   d. Kolom jam di dalam popover kalender disembunyikan di layar sentuh: kolom
+      itu berada di bawah dan akan tertutup keyboard. Jam diisi lewat kolom
+      utama di atas. */
 .app-modal-dialog {
-  max-height: calc(var(--vv-h, 100dvh) - 1.5rem) !important;
+  --modal-top: max(env(safe-area-inset-top, 0px), 0.75rem);
+  max-height: calc(var(--vv-h, 100dvh) - var(--modal-top) - 0.75rem) !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
 }
 
-html[data-keyboard="true"] .app-modal-layer {
-  align-items: flex-start !important;
-}
+@media (pointer: coarse), (max-width: 767px) {
+  .app-modal-layer {
+    align-items: flex-start !important;
+  }
 
-html[data-keyboard="true"] .app-modal-dialog {
-  margin-top: 0.75rem !important;
-  margin-bottom: auto !important;
+  .app-modal-dialog {
+    margin-top: var(--modal-top) !important;
+    margin-bottom: auto !important;
+  }
+
+  .app-popover-time {
+    display: none !important;
+  }
 }
 
 html[data-keyboard="true"] .app-modal-backdrop {
