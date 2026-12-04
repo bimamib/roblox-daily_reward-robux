@@ -7,7 +7,30 @@ Pemetaan versi ke commit ada di `docs/GIT-TAGS.md`.
 
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 1.1.2.
+Belum ada perubahan setelah 1.1.3.
+
+## [1.1.3] - 2026-12-03
+
+### Diubah
+
+- Dialog "Isi Absensi Sebelumnya": tanggal dan jam digabung menjadi satu kolom
+  DatePicker HeroUI (kalender dengan pemilih tahun, kolom jam di popover), format
+  24 jam, tanpa nol di depan yang dipaksakan, tanpa tampilan zona waktu.
+- Urutan dialog: kolom isian di atas, penjelasan di bawah.
+
+### Diperbaiki
+
+- iPhone: dialog tidak lagi terdorong ke atas saat mengetik tanggal atau jam.
+  Penyebabnya, kolom tanggal/jam berada di bawah tepi atas keyboard saat
+  disentuh, sehingga iOS menggeser halaman. Kini kolom berada di atas dan dialog
+  selalu menempel di atas layar sentuh, sehingga kolom sudah terlihat sebelum
+  keyboard muncul.
+- Kolom jam di dalam popover disembunyikan di layar sentuh (akan tertutup
+  keyboard); jam diisi lewat kolom utama.
+
+### Dihapus
+
+- Kolom Jam terpisah pada dialog (digantikan satu kolom tanggal+jam).
 
 ## [1.1.2] - 2026-12-02
 
