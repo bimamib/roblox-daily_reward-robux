@@ -1,6 +1,7 @@
 "use client";
 
-import { useId } from "react";
+import { useMemo } from "react";
+import type { TimeValue } from "@heroui/react";
 import {
   Calendar,
   DateField,
@@ -8,138 +9,118 @@ import {
   Label,
   TimeField,
 } from "@heroui/react";
+import type { CalendarDateTime } from "@internationalized/date";
+import { CalendarDays } from "lucide-react";
 import {
-  getLocalTimeZone,
-  today,
-  type CalendarDate,
-  type Time,
-} from "@internationalized/date";
-import { CalendarDays, Clock } from "lucide-react";
-import {
-  combineDateTime,
   describePickedDateTime,
-  toCalendarDate,
-  toTime,
+  endOfToday,
+  toCalendarDateTime,
+  toJsDate,
 } from "@/lib/attendance/picker";
 
 /**
- * Kotak kolom tanggal dan jam: sama dengan input lain (tinggi 36px, sudut
- * membulat 12px, border tipis). Penanda `field-ring-within` memakai focus ring
- * seragam, dan `field-segments` membuat teks 16px di layar sentuh agar iOS tidak
+ * Kotak kolom tanggal+jam: sama dengan input lain (tinggi 36px, sudut membulat
+ * 12px, border tipis). Penanda `field-ring-within` memakai focus ring seragam,
+ * dan `field-segments` membuat teks 16px di layar sentuh agar iOS tidak
  * memperbesar halaman.
  */
 const groupClass =
   "field-ring-within field-segments h-9 w-full min-w-0 whitespace-nowrap rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] px-3 text-base md:text-sm text-[color:var(--text)] shadow-none ring-0 ring-offset-0";
 
-/** Ikon kalender dan jam memakai set, ukuran, dan warna yang sama. */
 const iconClass = "size-4 shrink-0 text-[color:var(--text-muted)]";
 
 /**
- * Pemilih "kapan terakhir absen": DatePicker HeroUI (kalender) + TimeField
- * HeroUI (jam). Waktu memakai jam perangkat, dan tanggal di masa depan tidak
- * bisa dipilih.
+ * Pemilih "kapan terakhir absen": SATU kolom DatePicker HeroUI berisi tanggal
+ * dan jam (diketik langsung), dengan kalender di popover. Di popover ada kolom
+ * jam tambahan (disembunyikan di layar sentuh, lihat `.app-popover-time` di
+ * app/globals.css). Waktu memakai jam perangkat, format 24 jam, tanpa nol di
+ * depan yang dipaksakan, dan hari setelah hari ini tidak bisa dipilih.
  */
 export function LastAttendancePicker({
-  date,
-  time,
-  onDateChange,
-  onTimeChange,
+  value,
+  onChange,
 }: {
-  date: CalendarDate | null;
-  time: Time | null;
-  onDateChange: (value: CalendarDate | null) => void;
-  onTimeChange: (value: Time | null) => void;
+  value: CalendarDateTime | null;
+  onChange: (value: CalendarDateTime | null) => void;
 }) {
-  const headingId = useId();
+  const maxValue = useMemo(() => endOfToday(), []);
 
-  const maxDate = today(getLocalTimeZone());
-  const picked = date && time ? combineDateTime(date, time) : null;
+  const picked = value ? toJsDate(value) : null;
 
   return (
-    <div role="group" aria-labelledby={headingId} className="min-w-0">
-      <p
-        id={headingId}
-        className="mb-1.5 text-sm font-medium text-[color:var(--text-secondary)]"
+    <div className="min-w-0">
+      <DatePicker
+        value={value}
+        onChange={(next) => onChange(next ? toCalendarDateTime(next) : null)}
+        granularity="minute"
+        hourCycle={24}
+        maxValue={maxValue}
+        isRequired
+        className="min-w-0"
       >
-        Kapan terakhir absen?
-        <span className="ml-0.5 text-danger" aria-hidden="true">
-          *
-        </span>
-      </p>
+        {({ state }) => (
+          <>
+            <Label>Kapan terakhir absen?</Label>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
-        <DatePicker
-          value={date}
-          onChange={(value) =>
-            onDateChange(value ? toCalendarDate(value) : null)
-          }
-          maxValue={maxDate}
-          isRequired
-          className="min-w-0"
-        >
-          <Label>Tanggal</Label>
+            <DateField.Group fullWidth className={groupClass}>
+              <DateField.Input>
+                {(segment) => <DateField.Segment segment={segment} />}
+              </DateField.Input>
 
-          <DateField.Group fullWidth className={groupClass}>
-            <DateField.Input>
-              {(segment) => <DateField.Segment segment={segment} />}
-            </DateField.Input>
+              <DateField.Suffix>
+                <DatePicker.Trigger>
+                  <CalendarDays className={iconClass} aria-hidden="true" />
+                </DatePicker.Trigger>
+              </DateField.Suffix>
+            </DateField.Group>
 
-            <DateField.Suffix>
-              <DatePicker.Trigger>
-                <CalendarDays className={iconClass} aria-hidden="true" />
-              </DatePicker.Trigger>
-            </DateField.Suffix>
-          </DateField.Group>
+            <DatePicker.Popover className="flex flex-col gap-3 border">
+              <Calendar aria-label="Tanggal absen terakhir">
+                <Calendar.Header>
+                  <Calendar.YearPickerTrigger>
+                    <Calendar.YearPickerTriggerHeading />
+                    <Calendar.YearPickerTriggerIndicator />
+                  </Calendar.YearPickerTrigger>
+                  <Calendar.NavButton slot="previous" />
+                  <Calendar.NavButton slot="next" />
+                </Calendar.Header>
 
-          <DatePicker.Popover className="rounded-2xl shadow-lg border">
-            <Calendar aria-label="Tanggal absen terakhir">
-              <Calendar.Header>
-                <Calendar.YearPickerTrigger>
-                  <Calendar.YearPickerTriggerHeading />
-                  <Calendar.YearPickerTriggerIndicator />
-                </Calendar.YearPickerTrigger>
-                <Calendar.NavButton slot="previous" />
-                <Calendar.NavButton slot="next" />
-              </Calendar.Header>
+                <Calendar.Grid>
+                  <Calendar.GridHeader>
+                    {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
+                  </Calendar.GridHeader>
+                  <Calendar.GridBody>
+                    {(date) => <Calendar.Cell date={date} />}
+                  </Calendar.GridBody>
+                </Calendar.Grid>
 
-              <Calendar.Grid>
-                <Calendar.GridHeader>
-                  {(day) => <Calendar.HeaderCell>{day}</Calendar.HeaderCell>}
-                </Calendar.GridHeader>
-                <Calendar.GridBody>
-                  {(cellDate) => <Calendar.Cell date={cellDate} />}
-                </Calendar.GridBody>
-              </Calendar.Grid>
+                <Calendar.YearPickerGrid>
+                  <Calendar.YearPickerGridBody>
+                    {({ year }) => <Calendar.YearPickerCell year={year} />}
+                  </Calendar.YearPickerGridBody>
+                </Calendar.YearPickerGrid>
+              </Calendar>
 
-              <Calendar.YearPickerGrid>
-                <Calendar.YearPickerGridBody>
-                  {({ year }) => <Calendar.YearPickerCell year={year} />}
-                </Calendar.YearPickerGridBody>
-              </Calendar.YearPickerGrid>
-            </Calendar>
-          </DatePicker.Popover>
-        </DatePicker>
-
-        <TimeField
-          value={time}
-          onChange={(value) => onTimeChange(value ? toTime(value) : null)}
-          hourCycle={24}
-          isRequired
-          className="min-w-0"
-        >
-          <Label>Jam</Label>
-
-          <TimeField.Group fullWidth className={groupClass}>
-            <TimeField.Input>
-              {(segment) => <TimeField.Segment segment={segment} />}
-            </TimeField.Input>
-
-            <TimeField.Suffix>
-              <Clock className={iconClass} aria-hidden="true" />
-            </TimeField.Suffix>
-          </TimeField.Group>
-        </TimeField>
-      </div>
+              <div className="app-popover-time flex items-center justify-between">
+                <Label>Jam</Label>
+                <TimeField
+                  aria-label="Jam"
+                  granularity="minute"
+                  hourCycle={24}
+                  value={state.timeValue}
+                  onChange={(next) => state.setTimeValue(next as TimeValue)}
+                >
+                  <TimeField.Group variant="secondary">
+                    <TimeField.Input>
+                      {(segment) => <TimeField.Segment segment={segment} />}
+                    </TimeField.Input>
+                  </TimeField.Group>
+                </TimeField>
+              </div>
+            </DatePicker.Popover>
+          </>
+        )}
+      </DatePicker>
 
       {/* Pratinjau tidak ambigu: urutan hari dan bulan pada kolom mengikuti
           bahasa browser, jadi tanggal yang dipilih ditulis ulang lengkap. */}

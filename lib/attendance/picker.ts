@@ -1,42 +1,67 @@
-import { CalendarDate, Time } from "@internationalized/date";
+import { CalendarDateTime } from "@internationalized/date";
 
 /**
- * Pembantu untuk DatePicker dan TimeField HeroUI pada dialog
- * "Isi absensi sebelumnya". Keduanya memakai tipe dari @internationalized/date
- * (CalendarDate dan Time), bukan string atau Date biasa.
+ * Pembantu untuk DatePicker HeroUI (tanggal + jam dalam satu kolom) pada dialog
+ * "Isi absensi sebelumnya". Nilainya bertipe CalendarDateTime dari
+ * @internationalized/date: tanggal dan jam dinding tanpa zona waktu, sehingga
+ * kolom tidak menampilkan "GMT+7".
  */
 
-type DateParts = { year: number; month: number; day: number };
-type TimeParts = { hour: number; minute: number };
+/** Bagian tanggal-jam dari nilai apa pun yang dikirim DatePicker. */
+type DateTimeParts = {
+  year: number;
+  month: number;
+  day: number;
+  /** Tidak ada pada CalendarDate (hanya tanggal). */
+  hour?: number;
+  minute?: number;
+};
 
-/** Tanggal dan jam perangkat saat ini, sebagai nilai awal kedua kolom. */
-export function nowForPickers(now: Date = new Date()) {
-  return {
-    date: new CalendarDate(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      now.getDate(),
-    ),
-    time: new Time(now.getHours(), now.getMinutes()),
-  };
+/** Tanggal dan jam perangkat saat ini, sebagai nilai awal kolom. */
+export function nowForPicker(now: Date = new Date()) {
+  return new CalendarDateTime(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    now.getDate(),
+    now.getHours(),
+    now.getMinutes(),
+  );
+}
+
+/** Batas pilihan kalender: akhir hari ini (hari setelahnya dinonaktifkan). */
+export function endOfToday(now: Date = new Date()) {
+  return new CalendarDateTime(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    now.getDate(),
+    23,
+    59,
+  );
 }
 
 /**
  * Ubah nilai apa pun dari DatePicker (CalendarDate, CalendarDateTime, atau
- * ZonedDateTime) menjadi CalendarDate polos. Semuanya punya year/month/day.
+ * ZonedDateTime) menjadi CalendarDateTime polos. Jika tidak ada jam, 00.00.
  */
-export function toCalendarDate(value: DateParts) {
-  return new CalendarDate(value.year, value.month, value.day);
+export function toCalendarDateTime(value: DateTimeParts) {
+  return new CalendarDateTime(
+    value.year,
+    value.month,
+    value.day,
+    value.hour ?? 0,
+    value.minute ?? 0,
+  );
 }
 
-/** Sama untuk TimeField: nilai apa pun menjadi Time (jam dan menit saja). */
-export function toTime(value: TimeParts) {
-  return new Time(value.hour, value.minute);
-}
-
-/** Gabungkan tanggal dan jam (waktu perangkat) menjadi satu Date. */
-export function combineDateTime(date: DateParts, time: TimeParts) {
-  return new Date(date.year, date.month - 1, date.day, time.hour, time.minute);
+/** Ubah nilai tanggal-jam (waktu perangkat) menjadi Date. */
+export function toJsDate(value: Required<DateTimeParts>) {
+  return new Date(
+    value.year,
+    value.month - 1,
+    value.day,
+    value.hour,
+    value.minute,
+  );
 }
 
 /** Pratinjau yang tidak ambigu, mis. "Minggu, 29 November 2026 pukul 05.11". */

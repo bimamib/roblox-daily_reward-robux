@@ -14,9 +14,9 @@ import {
   TextField,
 } from "@heroui/react";
 import { History } from "lucide-react";
-import type { CalendarDate, Time } from "@internationalized/date";
+import type { CalendarDateTime } from "@internationalized/date";
 import { LastAttendancePicker } from "@/components/last-attendance-picker";
-import { combineDateTime, nowForPickers } from "@/lib/attendance/picker";
+import { nowForPicker, toJsDate } from "@/lib/attendance/picker";
 import {
   backfillAttendanceAction,
   checkInAction,
@@ -168,9 +168,8 @@ export function AttendanceClient({
   // Dialog "Isi absensi sebelumnya"
   const [backfillOpen, setBackfillOpen] = useState(false);
   const [backfillDays, setBackfillDays] = useState("1");
-  // Tanggal dan jam absen terakhir (nilai DatePicker dan TimeField HeroUI).
-  const [backfillDate, setBackfillDate] = useState<CalendarDate | null>(null);
-  const [backfillTime, setBackfillTime] = useState<Time | null>(null);
+  // Tanggal dan jam absen terakhir (satu nilai DatePicker HeroUI).
+  const [backfillAt, setBackfillAt] = useState<CalendarDateTime | null>(null);
 
   // State form diisi langsung dari data hari 1 pada render pertama,
   // sehingga nilai tidak "berubah sendiri" sesaat setelah halaman tampil.
@@ -336,11 +335,8 @@ export function AttendanceClient({
   }
 
   function openBackfill() {
-    const initial = nowForPickers();
-
     setBackfillDays("1");
-    setBackfillDate(initial.date);
-    setBackfillTime(initial.time);
+    setBackfillAt(nowForPicker());
     setBackfillOpen(true);
   }
 
@@ -356,7 +352,7 @@ export function AttendanceClient({
       return;
     }
 
-    if (!backfillDate || !backfillTime) {
+    if (!backfillAt) {
       await notify({
         title: "Waktu absen terakhir belum diisi",
         description: "Pilih tanggal dan jam absen terakhirmu.",
@@ -365,7 +361,7 @@ export function AttendanceClient({
       return;
     }
 
-    const when = combineDateTime(backfillDate, backfillTime);
+    const when = toJsDate(backfillAt);
 
     if (Number.isNaN(when.getTime())) {
       await notify({
@@ -819,7 +815,7 @@ export function AttendanceClient({
             </Select>
 
             <TextField value={amount} onChange={setAmount} isRequired>
-              <Label>Nominal Reward</Label>
+              <Label>Nominal reward</Label>
               <Input className={inputClass} type="number" min="0" step="1" />
               <p className="mt-1 text-xs text-[color:var(--text-muted)]">
                 Digunakan untuk Robux atau reward kuantitatif.
@@ -827,7 +823,7 @@ export function AttendanceClient({
             </TextField>
 
             <TextField value={title} onChange={setTitle} isRequired>
-              <Label>Judul Reward</Label>
+              <Label>Judul reward</Label>
               <Input
                 className={inputClass}
                 placeholder="Contoh: Bonus harian"
@@ -987,7 +983,7 @@ export function AttendanceClient({
 
       {/* DIALOG: ISI ABSENSI SEBELUMNYA */}
       <Modal.Backdrop
-        className={modalLayerClass}
+        className={`${modalLayerClass} ${modalBackdropClass}`}
         variant="blur"
         isOpen={backfillOpen}
         onOpenChange={setBackfillOpen}
@@ -1004,13 +1000,9 @@ export function AttendanceClient({
             </Modal.Header>
 
             <Modal.Body className="space-y-4">
-              <p className="text-sm leading-6">
-                Sudah menjalankan map ini sebelum memakai RbxDaily? Isi berapa
-                hari kamu sudah absen berturut-turut dan kapan absen terakhirmu.
-                Hari-hari sebelumnya dibuat otomatis dan ditandai &ldquo;diisi
-                manual&rdquo;.
-              </p>
-
+              {/* Kolom isian sengaja di bagian ATAS dialog: di iPhone kolom harus
+                  sudah berada di atas keyboard sebelum keyboard muncul, kalau
+                  tidak iOS menggeser halaman dan dialog ikut terdorong. */}
               <TextField
                 value={backfillDays}
                 onChange={setBackfillDays}
@@ -1030,11 +1022,16 @@ export function AttendanceClient({
               </TextField>
 
               <LastAttendancePicker
-                date={backfillDate}
-                time={backfillTime}
-                onDateChange={setBackfillDate}
-                onTimeChange={setBackfillTime}
+                value={backfillAt}
+                onChange={setBackfillAt}
               />
+
+              <p className="text-sm leading-6">
+                Sudah menjalankan map ini sebelum memakai RbxDaily? Isi berapa
+                hari kamu sudah absen berturut-turut dan kapan absen terakhirmu.
+                Hari-hari sebelumnya dibuat otomatis dan ditandai &ldquo;diisi
+                manual&rdquo;.
+              </p>
 
               <p className="text-xs text-[color:var(--text-muted)]">
                 Memakai jam perangkatmu. Absen terakhir tidak boleh terlalu
