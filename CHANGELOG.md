@@ -7,7 +7,23 @@ Pemetaan versi ke commit ada di `docs/GIT-TAGS.md`.
 
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 1.1.3.
+Belum ada perubahan setelah 1.1.4.
+
+## [1.1.4] - 2026-12-04
+
+### Diubah
+
+- Dialog "Isi Absensi Sebelumnya": kolom tanggal dan jam kembali terpisah
+  (DatePicker dengan kalender, TimeField 24 jam) dan **berdampingan** di desktop
+  maupun HP. Kolom jam menyesuaikan isinya, kolom tanggal memakai sisa lebar.
+- Menghapus salah satu kolom saat mengetik tidak lagi ikut menghapus yang lain
+  (logika dipisah ke `useDateTimeParts`).
+
+### Diperbaiki
+
+- Susunan baru tetap menjaga kolom di atas keyboard (dialog menempel di atas
+  layar sentuh, kolom di bagian atas dialog, penjelasan di bawah), sehingga
+  dialog tidak terdorong naik seperti di v1.1.2.
 
 ## [1.1.3] - 2026-12-03
 
