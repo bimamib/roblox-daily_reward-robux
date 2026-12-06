@@ -1,10 +1,10 @@
-import { CalendarDateTime } from "@internationalized/date";
+import { CalendarDate, CalendarDateTime, Time } from "@internationalized/date";
 
 /**
- * Pembantu untuk DatePicker HeroUI (tanggal + jam dalam satu kolom) pada dialog
- * "Isi absensi sebelumnya". Nilainya bertipe CalendarDateTime dari
- * @internationalized/date: tanggal dan jam dinding tanpa zona waktu, sehingga
- * kolom tidak menampilkan "GMT+7".
+ * Pembantu untuk DatePicker dan TimeField HeroUI pada dialog "Isi absensi
+ * sebelumnya". Nilai gabungannya bertipe CalendarDateTime dari
+ * @internationalized/date: tanggal dan jam dinding tanpa zona waktu. Kolom
+ * tanggal memakai CalendarDate dan kolom jam memakai Time.
  */
 
 /** Bagian tanggal-jam dari nilai apa pun yang dikirim DatePicker. */
@@ -70,4 +70,50 @@ export function describePickedDateTime(when: Date) {
     dateStyle: "full",
     timeStyle: "short",
   }).format(when);
+}
+
+/** Tanggal hari ini (waktu perangkat) sebagai batas pilihan kalender. */
+export function todayDate(now: Date = new Date()) {
+  return new CalendarDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+}
+
+/** Ubah nilai apa pun dari DatePicker menjadi CalendarDate polos. */
+export function toCalendarDate(value: {
+  year: number;
+  month: number;
+  day: number;
+}) {
+  return new CalendarDate(value.year, value.month, value.day);
+}
+
+/** Ubah nilai apa pun dari TimeField menjadi Time (jam dan menit saja). */
+export function toTime(value: { hour: number; minute: number }) {
+  return new Time(value.hour, value.minute);
+}
+
+/** Pisahkan nilai gabungan menjadi tanggal (untuk DatePicker) dan jam (untuk TimeField). */
+export function splitDateTime(value: Required<DateTimeParts>) {
+  return {
+    date: toCalendarDate(value),
+    time: toTime(value),
+  };
+}
+
+/**
+ * Gabungkan tanggal dan jam menjadi satu nilai, atau null bila salah satunya
+ * belum terisi (mis. sedang dikosongkan saat mengetik).
+ */
+export function joinDateTime(
+  date: { year: number; month: number; day: number } | null,
+  time: { hour: number; minute: number } | null,
+) {
+  if (!date || !time) return null;
+
+  return new CalendarDateTime(
+    date.year,
+    date.month,
+    date.day,
+    time.hour,
+    time.minute,
+  );
 }
