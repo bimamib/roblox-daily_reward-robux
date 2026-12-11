@@ -27,7 +27,7 @@ import { useDateTimeParts } from "@/lib/attendance/use-date-time-parts";
  * di app/globals.css.
  */
 const groupClass =
-  "field-ring-within field-segments h-9 w-full min-w-0 whitespace-nowrap rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] px-3 text-base md:text-sm text-[color:var(--text)] shadow-none ring-0 ring-offset-0";
+  "field-ring-within field-segments h-9 w-full min-w-0 whitespace-nowrap rounded-xl border border-[color:var(--input-border)] bg-[color:var(--input-bg)] px-3 text-sm [@media(pointer:coarse)]:text-base text-[color:var(--text)] shadow-none ring-0 ring-offset-0";
 
 /** Ikon kalender dan jam memakai set, ukuran, dan warna yang sama. */
 const iconClass = "size-4 shrink-0 text-[color:var(--text-muted)]";
