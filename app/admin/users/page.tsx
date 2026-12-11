@@ -11,7 +11,10 @@ export default async function AdminUsersPage() {
       <h1 className="text-4xl font-black">Users</h1>
       <div className="mt-6 space-y-2">
         {users.map((u) => (
-          <div key={u.id} className="rounded-xl border border-white/10 p-4">
+          <div
+            key={u.id}
+            className="rounded-xl border border-[color:var(--border)] p-4"
+          >
             <b>{u.displayName ?? u.username}</b>
             <span className="ml-3 text-sm text-default-500">{u.role}</span>
           </div>
