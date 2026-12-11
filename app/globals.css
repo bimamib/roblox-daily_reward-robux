@@ -1011,19 +1011,18 @@ html.light {
   outline-offset: -2px !important;
 }
 
-/*=========================================================
-  MOBILE (iPhone/iPad): SATU BLOK
-  Menggantikan semua blok mobile yang ditempel sebelumnya
-  (PERANGKAT SENTUH, KOLOM TANGGAL/JAM, TANGGAL & JAM, DIALOG).
-  ========================================================= 
-*/
+/* =========================================================
+   MOBILE (iPhone/iPad): SATU BLOK
+   Menggantikan semua blok mobile yang ditempel sebelumnya
+   (PERANGKAT SENTUH, KOLOM TANGGAL/JAM, TANGGAL & JAM, DIALOG).
+   ========================================================= */
 
 /* 1) Cegah zoom otomatis.
    iOS Safari membesarkan halaman saat kolom yang bisa diketik berhuruf di
    bawah 16px disentuh. Semua kolom (termasuk segmen tanggal dan jam, yang
-   bukan <input> biasa) dibuat 16px di layar sentuh dan layar sempit.
-   Di desktop tetap 14px. */
-@media (pointer: coarse), (max-width: 767px) {
+   bukan <input> biasa) dibuat 16px HANYA di layar sentuh. Jendela sempit di
+   komputer (tanpa layar sentuh) tidak terkena iOS zoom, jadi tetap 14px. */
+@media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
       [type="file"]
     ):not([type="hidden"]),
@@ -1079,16 +1078,26 @@ html[data-keyboard="true"] .app-modal-backdrop {
   transform: translateY(var(--vv-top, 0px)) !important;
 }
 
-/* 3) Kolom tanggal dan jam: jarak kiri/kanan sama dengan input lain.
-   Jarak 12px dibuat oleh kotak kolom (class di komponen); jarak bawaan
-   komponen HeroUI di dalamnya dinolkan agar tidak menumpuk. Area sentuh
-   tombol kalender tetap 32px. */
+/* 3) Kolom tanggal dan jam: jarak kiri DAN kanan sama dengan input lain
+   (12px dari tepi). Jarak bawaan komponen HeroUI di dalamnya dinolkan agar
+   tidak menumpuk: padding dan margin kanan anak kolom, serta lebar tetap pada
+   bagian ikon di kanan. Area sentuh tombol kalender tetap 32px. */
+.field-segments {
+  padding-inline: 0.75rem !important;
+}
+
 .field-segments > * {
   padding-inline: 0 !important;
+  margin-right: 0 !important;
 }
 
 .field-segments > :first-child > :first-child {
   padding-left: 0 !important;
+}
+
+.field-segments > :last-child {
+  width: auto !important;
+  min-width: 0 !important;
 }
 
 .field-segments button {
