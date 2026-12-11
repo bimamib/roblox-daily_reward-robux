@@ -7,7 +7,20 @@ Pemetaan versi ke commit ada di `docs/GIT-TAGS.md`.
 
 ## [Belum dirilis]
 
-Belum ada perubahan setelah 1.1.4.
+Belum ada perubahan setelah 1.1.5.
+
+## [1.1.5] - 2026-12-06
+
+### Diperbaiki
+
+- Halaman Users: border baris pengguna terlihat di mode terang (memakai warna
+  tema `--border`, bukan `border-white/10` yang hanya terlihat di latar gelap).
+- Kolom tanggal dan jam: jarak ikon kalender dan ikon jam ke tepi kanan disamakan
+  dengan jarak teks ke tepi kiri (12px, seperti kolom lain). Jarak bawaan HeroUI
+  di sisi ikon dinetralkan.
+- Ukuran huruf 16px untuk kolom isian kini hanya berlaku di layar sentuh (agar
+  iPhone tidak memperbesar halaman sendiri), bukan di setiap layar sempit.
+  Jendela sempit di komputer kembali 14px dan tidak lagi terasa terlalu besar.
 
 ## [1.1.4] - 2026-12-04
 
