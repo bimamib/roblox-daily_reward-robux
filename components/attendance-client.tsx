@@ -1016,7 +1016,7 @@ export function AttendanceClient({
                   max={String(map.durationDays)}
                   step="1"
                 />
-                <p className="mt-1 text-xs text-[color:var(--text-muted)]">
+                <p className="mt-1 text-xs text-(--text-muted)">
                   Maksimal {map.durationDays} hari. Contoh: sudah 6 hari, isi 6.
                 </p>
               </TextField>
@@ -1026,14 +1026,14 @@ export function AttendanceClient({
                 onChange={setBackfillAt}
               />
 
-              <p className="text-sm leading-6">
+              <p className="text-xs leading-5.5 text-justify">
                 Sudah menjalankan map ini sebelum memakai RbxDaily? Isi berapa
                 hari kamu sudah absen berturut-turut dan kapan absen terakhirmu.
                 Hari-hari sebelumnya dibuat otomatis dan ditandai &ldquo;diisi
                 manual&rdquo;.
               </p>
 
-              <p className="text-xs text-[color:var(--text-muted)]">
+              <p className="text-xs text-[color:var(--text-muted)] text-justify">
                 Memakai jam perangkatmu. Absen terakhir tidak boleh terlalu
                 lama: streak harus masih hidup menurut aturan reset map ini.
               </p>
