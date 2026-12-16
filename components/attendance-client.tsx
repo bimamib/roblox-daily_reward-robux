@@ -875,7 +875,7 @@ export function AttendanceClient({
           <p className="text-xs font-bold uppercase tracking-[0.15em] text-violet-500">
             Daily checklist
           </p>
-          <h3 className="mt-1 text-xl font-black">Daftar absensi</h3>
+          <h3 className="mt-1 text-xl font-black">Daftar Absensi</h3>
           <p className="mt-2 text-sm leading-6 text-default-500">
             Semua hari ditampilkan. Reward hanya muncul pada hari yang kamu
             konfigurasi.
