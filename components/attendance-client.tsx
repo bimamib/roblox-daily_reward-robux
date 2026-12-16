@@ -815,7 +815,7 @@ export function AttendanceClient({
             </Select>
 
             <TextField value={amount} onChange={setAmount} isRequired>
-              <Label>Nominal reward</Label>
+              <Label>Nominal Reward</Label>
               <Input className={inputClass} type="number" min="0" step="1" />
               <p className="mt-1 text-xs text-[color:var(--text-muted)]">
                 Digunakan untuk Robux atau reward kuantitatif.
@@ -823,7 +823,7 @@ export function AttendanceClient({
             </TextField>
 
             <TextField value={title} onChange={setTitle} isRequired>
-              <Label>Judul reward</Label>
+              <Label>Judul Reward</Label>
               <Input
                 className={inputClass}
                 placeholder="Contoh: Bonus harian"
