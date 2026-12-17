@@ -713,7 +713,7 @@ export function AttendanceClient({
             >
               <div
                 // className="h-full rounded-full bg-emerald-500 transition-all"
-                className="h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-400 transition-all"
+                className="h-full rounded-full bg-linear-to-r from-violet-500 to-emerald-400 transition-all"
                 style={{ width: `${robuxProgress}%` }}
               />
             </div>
